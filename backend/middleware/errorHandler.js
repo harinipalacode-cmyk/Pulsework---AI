@@ -1,10 +1,21 @@
 const errorHandler = (error, req, res, next) => {
-  console.log(error.message)
+  console.error(error)
 
-  const statusCode = error.statusCode || 500
+  let statusCode = error.statusCode || 500
+  let message = error.message || "Internal server error"
+
+  if (error.name === "CastError") {
+    statusCode = 400
+    message = "Invalid fuel order ID"
+  }
+
+  if (error.name === "ValidationError") {
+    statusCode = 400
+    message = error.message
+  }
 
   res.status(statusCode).json({
-    message: error.message || "Internal server error",
+    message,
     success: false
   })
 }

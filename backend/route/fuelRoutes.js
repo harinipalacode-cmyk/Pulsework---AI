@@ -16,7 +16,7 @@ const router = express.Router();
 router.get("/", getFuelOrders);
 router.post("/", validateFuelOrder, addFuelOrder);
 router.get("/:id", getFuelOrder);
-router.put("/:id", updateFuelOrder);
+router.put("/:id", validateFuelOrder, updateFuelOrder);
 router.delete("/:id", deleteFuelOrder);
 
 export default router;
