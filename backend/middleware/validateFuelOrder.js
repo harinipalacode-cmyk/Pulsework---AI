@@ -1,34 +1,37 @@
 
-const validateFuelOrder = (req, res, next) => {
-    const { customerName, phone, fuelType, quantity, address } = req.body
+function validateFuelOrder(req, res, next) {
+    const { customerName, phone, fuelType, quantity, address } = req.body;
+    const fuelQuantity = Number(quantity);
 
     if (
         typeof customerName !== "string" ||
         typeof phone !== "string" ||
         typeof fuelType !== "string" ||
-        typeof quantity !== "number" ||
+        quantity === undefined ||
+        quantity === "" ||
         typeof address !== "string"
     ) {
         return res.status(400).json({
-            message: "Invalid input",
-            success: false
-        })
+            message: "invalid input"
+        });
     }
 
     if (
         customerName.trim() === "" ||
         phone.trim() === "" ||
+        fuelType.trim() === "" ||
         address.trim() === "" ||
         (fuelType !== "Petrol" && fuelType !== "Diesel") ||
-        quantity <= 0
+        !Number.isFinite(fuelQuantity) ||
+        fuelQuantity <= 0
     ) {
         return res.status(400).json({
-            message: "Invalid fuel order details",
-            success: false
-        })
+            message: "invalid input"
+        });
     }
 
-    next()
+    req.body.quantity = fuelQuantity;
+    next();
 }
 
-export default validateFuelOrder
+export default validateFuelOrder;

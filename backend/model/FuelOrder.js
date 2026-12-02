@@ -33,12 +33,22 @@ const fuelOrderSchema = new mongoose.Schema({
         trim: true
     },
 
+    imageUrl: {
+        type: String,
+        default: ""
+    },
+
+    imagePublicId: {
+        type: String,
+        default: ""
+    },
+
     status: {
         type: String,
         default: "Pending"
     }
 
-}, { timestamps: true })
+});
 
 const FuelOrder = mongoose.model("FuelOrder", fuelOrderSchema);
 
