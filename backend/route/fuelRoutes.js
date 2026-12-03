@@ -6,23 +6,41 @@ import {
     addFuelOrder,
     getFuelOrder,
     updateFuelOrder,
-    deleteFuelOrder
+    deleteFuelOrder,
+    registerUser,
+    loginUser,
+    getProfile
 } from "../controller/fuelController.js";
 
 import validateFuelOrder from "../middleware/validateFuelOrder.js";
 import upload from "../middleware/upload.js";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// GET all fuel orders
 router.get("/", getFuelOrders);
 
+// POST - Add fuel order with image
 router.post("/", upload.single("file"), validateFuelOrder, addFuelOrder);
 
+// REGISTER user
+router.post("/register", registerUser);
+
+// LOGIN user
+router.post("/login", loginUser);
+
+// GET user profile
+router.get("/profile", authMiddleware, getProfile);
+
+// GET one fuel order
 router.get("/:id", getFuelOrder);
 
+// PUT - Update fuel order
 router.put("/:id", validateFuelOrder, updateFuelOrder);
 
+// DELETE fuel order
 router.delete("/:id", deleteFuelOrder);
 
 // Upload image separately

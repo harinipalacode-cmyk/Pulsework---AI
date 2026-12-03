@@ -1,54 +1,48 @@
 
 import FuelOrder from "../model/FuelOrder.js";
+import User from "../model/User.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+
 // GET all fuel orders
 export const getFuelOrders = async (req, res) => {
   try {
     const orders = await FuelOrder.find();
-
     res.status(200).json(orders);
-
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
 // POST - Add fuel order
-
 export const addFuelOrder = async (req, res) => {
   try {
-
     let imageUrl = "";
     let imagePublicId = "";
 
-    // Upload image to Cloudinary
     if (req.file) {
       const result = await uploadToCloudinary(req.file.buffer);
-
       imageUrl = result.secure_url;
       imagePublicId = result.public_id;
     }
 
-    // Save fuel order in MongoDB
     const order = await FuelOrder.create({
       customerName: req.body.customerName,
       phone: req.body.phone,
       fuelType: req.body.fuelType,
       quantity: req.body.quantity,
       address: req.body.address,
-      imageUrl: imageUrl,
-      imagePublicId: imagePublicId
+      imageUrl,
+      imagePublicId
     });
 
     res.status(201).json({
       message: "Fuel order created successfully",
-      order: order
+      order
     });
-
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -58,15 +52,12 @@ export const getFuelOrder = async (req, res) => {
     const order = await FuelOrder.findById(req.params.id);
 
     if (!order) {
-      return res.status(404).json({
-        message: "Fuel order not found"
-      });
+      return res.status(404).json({ message: "Fuel order not found" });
     }
 
     res.status(200).json(order);
-
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -80,18 +71,15 @@ export const updateFuelOrder = async (req, res) => {
     );
 
     if (!order) {
-      return res.status(404).json({
-        message: "Fuel order not found"
-      });
+      return res.status(404).json({ message: "Fuel order not found" });
     }
 
     res.status(200).json({
       message: "Fuel order updated successfully",
-      order: order
+      order
     });
-
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -101,16 +89,129 @@ export const deleteFuelOrder = async (req, res) => {
     const order = await FuelOrder.findByIdAndDelete(req.params.id);
 
     if (!order) {
-      return res.status(404).json({
-        message: "Fuel order not found"
-      });
+      return res.status(404).json({ message: "Fuel order not found" });
     }
 
     res.status(200).json({
       message: "Fuel order deleted successfully"
     });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+// REGISTER USER
+export const registerUser = async (req, res) => {
+  try {
+    const { name, email, phone, password } = req.body;
+
+    if (!name || !email || !phone || !password) {
+      return res.status(400).json({
+        message: "All fields are required"
+      });
+    }
+
+    const existingUser = await User.findOne({
+      email: email.trim().toLowerCase()
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Email already registered"
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      name,
+      email: email.trim().toLowerCase(),
+      phone,
+      password: hashedPassword,
+      role: "customer"
+    });
+
+    res.status(201).json({
+      message: "Registration successful"
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// LOGIN USER
+export const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required"
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.trim().toLowerCase()
+    }).select("+password");
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid email or password"
+      });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(401).json({
+        message: "Invalid email or password"
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+        name: user.name,
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful"
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+
+// GET USER PROFILE
+export const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      user
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
