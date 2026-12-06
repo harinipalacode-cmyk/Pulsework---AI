@@ -16,6 +16,7 @@ import ManagerPage from './components/ManagerPage'
 
 import Register from './pages/Register'
 import Login from './pages/Login'
+import Chatbot from './components/Chatbot'
 
 import { Routes, Route } from 'react-router-dom'
 import { useState } from 'react'
@@ -49,6 +50,8 @@ const App = () => {
                         <Route path="/trackdelivery" element={<TrackDelivery />} />
 
                         <Route path="/settings" element={<Settings />} />
+
+                        <Route path="/chatbot" element={<Chatbot />} />
 
                         <Route
                             path="/customer"

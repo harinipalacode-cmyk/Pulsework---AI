@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom'
 
-const Navbar = ({ setPage }) => {
+const Navbar = () => {
   return (
     <div className="bg-white shadow p-4 flex justify-between items-center flex-wrap">
 
@@ -7,22 +8,16 @@ const Navbar = ({ setPage }) => {
         Emergency Fuel Delivery
       </h1>
 
-      <div className="flex gap-4">
-        <button onClick={() => setPage('Home')} className="hover:text-orange-600">
-          Home
-        </button>
+      <div className="flex gap-4 flex-wrap">
 
-        <button onClick={() => setPage('Customer')} className="hover:text-orange-600">
-          Customer
-        </button>
+        <Link to="/" className="hover:text-orange-600">Home</Link>
 
-        <button onClick={() => setPage('Supplier')} className="hover:text-orange-600">
-          Supplier
-        </button>
+        <Link to="/customer" className="hover:text-orange-600">Customer</Link>
 
-        <button onClick={() => setPage('Manager')} className="hover:text-orange-600">
-          Manager
-        </button>
+        <Link to="/supplier" className="hover:text-orange-600">Supplier</Link>
+
+        <Link to="/manager" className="hover:text-orange-600">Manager</Link>
+        
       </div>
 
     </div>
