@@ -1,30 +1,59 @@
 
-import { Link } from 'react-router-dom'
+import { NavLink } from "react-router-dom";
 
 const Sidebar = () => {
-  return (
-    <div className="w-64 min-h-screen bg-slate-800 text-white p-5 flex flex-col">
 
-      <h2 className="font-bold text-xl">Menu</h2>
+    const links = [
+        { path: "/dashboard", name: "Dashboard", icon: "📊" },
+        { path: "/fuelorders", name: "Fuel Orders", icon: "⛽" },
+        { path: "/myrequests", name: "My Requests", icon: "📋" },
+        { path: "/trackdelivery", name: "Track Delivery", icon: "🚚" },
+        { path: "/settings", name: "Settings", icon: "⚙️" },
+        { path: "/chatbot", name: "AI Chatbot", icon: "🤖" }
+    ];
 
-      <Link to="/dashboard" className="mt-3 hover:text-orange-400">Dashboard </Link>
+    return (
+        <aside className="w-full md:w-64 md:min-h-screen bg-slate-900 text-white p-5">
 
-      <Link to="/fuelorders" className="mt-3 hover:text-orange-400"> Fuel Orders</Link>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">
+                MENU
+            </h2>
 
-      <Link to="/myrequests" className="mt-3 hover:text-orange-400">My Requests</Link>
+            <nav className="flex flex-row flex-wrap md:flex-col gap-2">
 
-      <Link to="/trackdelivery" className="mt-3 hover:text-orange-400">Track Delivery</Link>
+                {links.map((link) => (
+                    <NavLink
+                        key={link.path}
+                        to={link.path}
+                        className={({ isActive }) =>
+                            `px-4 py-3 rounded-lg transition flex items-center gap-3 ${
+                                isActive
+                                    ? "bg-orange-500 text-white"
+                                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                            }`
+                        }
+                    >
+                        <span>{link.icon}</span>
+                        <span>{link.name}</span>
+                    </NavLink>
+                ))}
 
-      <Link to="/settings" className="mt-3 hover:text-orange-400">Settings</Link>
+            </nav>
 
-      <Link to="/login" className="mt-3 hover:text-orange-400"> Login</Link>
+            <div className="border-t border-slate-700 mt-8 pt-5 flex flex-wrap gap-4 md:flex-col">
 
-      <Link to="/register" className="mt-3 hover:text-orange-400">Register</Link>
+                <NavLink to="/login" className="text-slate-300 hover:text-orange-400">
+                    Login
+                </NavLink>
 
-      <Link to="/chatbot" className="mt-3 hover:text-orange-400">Chatbot</Link>
+                <NavLink to="/register" className="text-slate-300 hover:text-orange-400">
+                    Register
+                </NavLink>
 
-    </div>
-  )
-}
+            </div>
 
-export default Sidebar
+        </aside>
+    );
+};
+
+export default Sidebar;

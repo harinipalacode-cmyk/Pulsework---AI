@@ -9,7 +9,7 @@ import MyRequests from './components/MyRequests'
 import TrackDelivery from './components/TrackDelivery'
 import Settings from './components/Settings'
 
-import Home from './components/HomePage'
+import Home from './pages/HomePage'
 import CustomerPage from './components/CustomerPage'
 import SupplierPage from './components/SupplierPage'
 import ManagerPage from './components/ManagerPage'
@@ -18,27 +18,32 @@ import Register from './pages/Register'
 import Login from './pages/Login'
 import Chatbot from './components/Chatbot'
 
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 
 const App = () => {
-
     const [customers, setCustomers] = useState([])
     const [suppliers, setSuppliers] = useState([])
+
+    const location = useLocation()
+
+    // Hide Navbar and Sidebar on Login and Register pages
+    const authPage =
+        location.pathname === '/login' ||
+        location.pathname === '/register'
 
     return (
         <div className="min-h-screen bg-gray-100">
 
-            <Navbar />
+            {!authPage && <Navbar />}
 
-            <div className="flex">
+            <div className="flex min-h-screen">
 
-                <Sidebar />
+                {!authPage && <Sidebar />}
 
-                <div className="flex-1 min-h-screen">
+                <div className="flex-1">
 
                     <Routes>
-
                         <Route path="/" element={<Home />} />
 
                         <Route path="/dashboard" element={<Dashboard />} />
@@ -91,12 +96,10 @@ const App = () => {
 
                     </Routes>
 
-                    <Footer />
+                    {!authPage && <Footer />}
 
                 </div>
-
             </div>
-
         </div>
     )
 }
