@@ -13,40 +13,60 @@ const Sidebar = () => {
     ];
 
     return (
-        <aside className="w-full md:w-64 md:min-h-screen bg-slate-900 text-white p-5">
+        <aside className="w-full md:w-64 md:min-h-screen md:shrink-0 bg-slate-900 text-white p-5">
 
-            <h2 className="text-xl font-bold mb-6 text-orange-400">
+            <h2 className="text-xl font-bold mb-8 text-orange-500">
                 MENU
             </h2>
 
-            <nav className="flex flex-row flex-wrap md:flex-col gap-2">
+            {/* Main Navigation */}
+            <nav className="flex flex-row flex-wrap md:flex-col gap-3">
 
                 {links.map((link) => (
                     <NavLink
                         key={link.path}
                         to={link.path}
                         className={({ isActive }) =>
-                            `px-4 py-3 rounded-lg transition flex items-center gap-3 ${
+                            `px-4 py-3 rounded-lg transition-all duration-200 flex items-center gap-3 ${
                                 isActive
-                                    ? "bg-orange-500 text-white"
-                                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                                    ? "bg-orange-500 text-white shadow-md"
+                                    : "text-slate-300 hover:bg-slate-800 hover:text-orange-400"
                             }`
                         }
                     >
-                        <span>{link.icon}</span>
+                        <span className="text-lg">{link.icon}</span>
                         <span>{link.name}</span>
                     </NavLink>
                 ))}
 
             </nav>
 
-            <div className="border-t border-slate-700 mt-8 pt-5 flex flex-wrap gap-4 md:flex-col">
+            {/* Login and Register */}
+            <div className="border-t border-slate-700 mt-8 pt-6 flex flex-row flex-wrap gap-5 md:flex-col">
 
-                <NavLink to="/login" className="text-slate-300 hover:text-orange-400">
+                <NavLink
+                    to="/login"
+                    className={({ isActive }) =>
+                        `transition ${
+                            isActive
+                                ? "text-orange-500 font-bold"
+                                : "text-slate-300 hover:text-orange-400"
+                        }`
+                    }
+                >
                     Login
                 </NavLink>
 
-                <NavLink to="/register" className="text-slate-300 hover:text-orange-400">
+                <NavLink
+                    to="/register"
+                    className={({ isActive }) =>
+                        `transition ${
+                            isActive
+                                ? "text-orange-500 font-bold"
+                                : "text-slate-300 hover:text-orange-400"
+                        }`
+                    }
+                >
                     Register
                 </NavLink>
 

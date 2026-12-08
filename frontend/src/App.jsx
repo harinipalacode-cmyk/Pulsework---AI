@@ -16,12 +16,13 @@ import ManagerPage from './components/ManagerPage'
 
 import Register from './pages/Register'
 import Login from './pages/Login'
-import Chatbot from './components/Chatbot'
+import Chatbot from './components/chatbot'
 
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 
 const App = () => {
+
     const [customers, setCustomers] = useState([])
     const [suppliers, setSuppliers] = useState([])
 
@@ -33,73 +34,80 @@ const App = () => {
         location.pathname === '/register'
 
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen bg-gray-100 flex flex-col">
 
             {!authPage && <Navbar />}
 
-            <div className="flex min-h-screen">
+            <div className="flex flex-1">
 
                 {!authPage && <Sidebar />}
 
-                <div className="flex-1">
+                <main className="flex-1 min-w-0 flex flex-col">
 
-                    <Routes>
-                        <Route path="/" element={<Home />} />
+                    <div className="flex-1">
 
-                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Routes>
 
-                        <Route path="/fuelorders" element={<FuelOrders />} />
+                            <Route path="/" element={<Home />} />
 
-                        <Route path="/myrequests" element={<MyRequests />} />
+                            <Route path="/dashboard" element={<Dashboard />} />
 
-                        <Route path="/trackdelivery" element={<TrackDelivery />} />
+                            <Route path="/fuelorders" element={<FuelOrders />} />
 
-                        <Route path="/settings" element={<Settings />} />
+                            <Route path="/myrequests" element={<MyRequests />} />
 
-                        <Route path="/chatbot" element={<Chatbot />} />
+                            <Route path="/trackdelivery" element={<TrackDelivery />} />
 
-                        <Route
-                            path="/customer"
-                            element={
-                                <CustomerPage
-                                    onSubmitData={(data) =>
-                                        setCustomers((current) => [...current, data])
-                                    }
-                                />
-                            }
-                        />
+                            <Route path="/settings" element={<Settings />} />
 
-                        <Route
-                            path="/supplier"
-                            element={
-                                <SupplierPage
-                                    onSubmitData={(data) =>
-                                        setSuppliers((current) => [...current, data])
-                                    }
-                                />
-                            }
-                        />
+                            <Route path="/chatbot" element={<Chatbot />} />
 
-                        <Route
-                            path="/manager"
-                            element={
-                                <ManagerPage
-                                    customers={customers}
-                                    suppliers={suppliers}
-                                />
-                            }
-                        />
+                            <Route
+                                path="/customer"
+                                element={
+                                    <CustomerPage
+                                        onSubmitData={(data) =>
+                                            setCustomers((current) => [...current, data])
+                                        }
+                                    />
+                                }
+                            />
 
-                        <Route path="/register" element={<Register />} />
+                            <Route
+                                path="/supplier"
+                                element={
+                                    <SupplierPage
+                                        onSubmitData={(data) =>
+                                            setSuppliers((current) => [...current, data])
+                                        }
+                                    />
+                                }
+                            />
 
-                        <Route path="/login" element={<Login />} />
+                            <Route
+                                path="/manager"
+                                element={
+                                    <ManagerPage
+                                        customers={customers}
+                                        suppliers={suppliers}
+                                    />
+                                }
+                            />
 
-                    </Routes>
+                            <Route path="/register" element={<Register />} />
+
+                            <Route path="/login" element={<Login />} />
+
+                        </Routes>
+
+                    </div>
 
                     {!authPage && <Footer />}
 
-                </div>
+                </main>
+
             </div>
+
         </div>
     )
 }

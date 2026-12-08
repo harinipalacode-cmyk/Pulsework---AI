@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 
+// Load environment variables from backend/.env
 dotenv.config({
     path: fileURLToPath(new URL("./.env", import.meta.url))
 });
@@ -13,6 +14,7 @@ import app from "./app.js";
 import connectDB from "./config/db.js";
 import socketAuth from "./middleware/socketAuth.js";
 
+// Server port
 const PORT = process.env.PORT || 5001;
 
 // Create HTTP server
@@ -65,7 +67,7 @@ async function startServer() {
 
     } catch (error) {
         console.error("Server startup error:", error.message);
-        process.exitCode = 1;
+        process.exit(1);
     }
 }
 

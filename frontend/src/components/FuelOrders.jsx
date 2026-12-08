@@ -1,4 +1,6 @@
+
 import { useState, useEffect } from "react";
+
 import {
     getFuelOrders,
     addFuelOrder,
@@ -9,6 +11,7 @@ import {
 function FuelOrders() {
 
     const [fuelOrders, setFuelOrders] = useState([]);
+    const [editId, setEditId] = useState(null);
 
     const [formData, setFormData] = useState({
         customerName: "",
@@ -17,8 +20,6 @@ function FuelOrders() {
         quantity: "",
         address: ""
     });
-
-    const [editId, setEditId] = useState(null);
 
     // GET - Fetch fuel orders
     const fetchFuelOrders = async () => {
@@ -31,19 +32,7 @@ function FuelOrders() {
     };
 
     useEffect(() => {
-        let active = true;
-
-        getFuelOrders()
-            .then((data) => {
-                if (active) setFuelOrders(data);
-            })
-            .catch((error) => {
-                console.log("Error fetching fuel orders:", error);
-            });
-
-        return () => {
-            active = false;
-        };
+        fetchFuelOrders();
     }, []);
 
     // Handle input changes
@@ -54,8 +43,7 @@ function FuelOrders() {
         });
     };
 
-    // POST - Add fuel order
-    // PUT - Update fuel order
+    // POST and PUT
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -71,11 +59,15 @@ function FuelOrders() {
 
             if (editId) {
                 setFuelOrders((current) =>
-                    current.map((order) => order._id === editId ? savedOrder : order)
+                    current.map((order) =>
+                        order._id === editId ? savedOrder : order
+                    )
                 );
+
                 alert("Fuel order updated successfully");
             } else {
                 setFuelOrders((current) => [...current, savedOrder]);
+
                 alert("Fuel order added successfully");
             }
 
@@ -88,11 +80,30 @@ function FuelOrders() {
             });
 
             setEditId(null);
+
         } catch (error) {
-            console.error("Error submitting fuel order:", error);
-            const message = error.response?.data?.message || error.message || "Unknown error";
-            alert(`Error submitting fuel order: ${message}`);
+            console.log("Error submitting order:", error);
+
+            const message =
+                error.response?.data?.message ||
+                error.message ||
+                "Unknown error";
+
+            alert(`Error: ${message}`);
         }
+    };
+
+    // Edit order
+    const handleEdit = (order) => {
+        setFormData({
+            customerName: order.customerName,
+            phone: order.phone,
+            fuelType: order.fuelType,
+            quantity: order.quantity,
+            address: order.address
+        });
+
+        setEditId(order._id);
     };
 
     // Cancel update
@@ -108,26 +119,23 @@ function FuelOrders() {
         });
     };
 
-    // Edit fuel order
-    const handleEdit = (order) => {
-        setFormData({
-            customerName: order.customerName,
-            phone: order.phone,
-            fuelType: order.fuelType,
-            quantity: order.quantity,
-            address: order.address
-        });
-
-        setEditId(order._id);
-    };
-
-    // DELETE - Delete fuel order
+    // DELETE order
     const handleDelete = async (id) => {
+        const confirmDelete = window.confirm(
+            "Are you sure you want to delete this fuel order?"
+        );
+
+        if (!confirmDelete) return;
+
         try {
             await deleteFuelOrder(id);
+
+            setFuelOrders((current) =>
+                current.filter((order) => order._id !== id)
+            );
+
             alert("Fuel order deleted successfully");
 
-            fetchFuelOrders();
         } catch (error) {
             console.log(error);
             alert("Error deleting fuel order");
@@ -135,119 +143,256 @@ function FuelOrders() {
     };
 
     return (
-        <div style={{ padding: "30px" }}>
+        <div className="bg-gray-100 min-h-screen p-4 md:p-8">
 
-            <h1>Fuel Order Management</h1>
+            {/* Page Heading */}
+            <div className="mb-8">
+                <h1 className="text-3xl font-bold text-slate-800">
+                    Fuel Order Management
+                </h1>
 
-            <h2>
-                {editId ? "Update Fuel Order" : "Add Fuel Order"}
-            </h2>
+                <p className="text-gray-500 mt-2">
+                    Create, update and manage customer fuel orders.
+                </p>
+            </div>
 
-            <form onSubmit={handleSubmit}>
+            {/* Order Form */}
+            <div className="bg-white p-6 rounded-xl shadow mb-8">
 
-                <input
-                    type="text"
-                    name="customerName"
-                    placeholder="Enter Customer Name"
-                    value={formData.customerName}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
+                <h2 className="text-xl font-bold text-slate-800 mb-6">
+                    {editId ? "Update Fuel Order" : "Add New Fuel Order"}
+                </h2>
 
-                <input
-                    type="text"
-                    name="phone"
-                    placeholder="Enter Phone Number"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
+                <form onSubmit={handleSubmit}>
 
-                <select
-                    name="fuelType"
-                    value={formData.fuelType}
-                    onChange={handleChange}
-                    required
-                >
-                    <option value="">Select Fuel Type</option>
-                    <option value="Petrol">Petrol</option>
-                    <option value="Diesel">Diesel</option>
-                </select>
-                <br /><br />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-                <input
-                    type="number"
-                    name="quantity"
-                    placeholder="Enter Quantity in Litres"
-                    value={formData.quantity}
-                    onChange={handleChange}
-                    min="1"
-                    required
-                />
-                <br /><br />
+                        {/* Customer Name */}
+                        <div>
+                            <label className="block font-medium mb-2">
+                                Customer Name
+                            </label>
 
-                <textarea
-                    name="address"
-                    placeholder="Enter Delivery Address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
+                            <input
+                                type="text"
+                                name="customerName"
+                                placeholder="Enter customer name"
+                                value={formData.customerName}
+                                onChange={handleChange}
+                                required
+                                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                            />
+                        </div>
 
-                <button type="submit">
-                    {editId ? "Update Order" : "Add Order"}
-                </button>
+                        {/* Phone */}
+                        <div>
+                            <label className="block font-medium mb-2">
+                                Phone Number
+                            </label>
 
-                {editId && (
-                    <button type="button" onClick={handleCancel}>
-                        Cancel
-                    </button>
-                )}
+                            <input
+                                type="text"
+                                name="phone"
+                                placeholder="Enter phone number"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                required
+                                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                            />
+                        </div>
 
-            </form>
+                        {/* Fuel Type */}
+                        <div>
+                            <label className="block font-medium mb-2">
+                                Fuel Type
+                            </label>
 
-            <hr />
+                            <select
+                                name="fuelType"
+                                value={formData.fuelType}
+                                onChange={handleChange}
+                                required
+                                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                            >
+                                <option value="">Select Fuel Type</option>
+                                <option value="Petrol">Petrol</option>
+                                <option value="Diesel">Diesel</option>
+                            </select>
+                        </div>
 
-            <h2>Fuel Order List</h2>
+                        {/* Quantity */}
+                        <div>
+                            <label className="block font-medium mb-2">
+                                Quantity (Litres)
+                            </label>
 
-            <table border="1" cellPadding="10">
-                <thead>
-                    <tr>
-                        <th>Customer Name</th>
-                        <th>Phone</th>
-                        <th>Fuel Type</th>
-                        <th>Quantity (Litres)</th>
-                        <th>Address</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+                            <input
+                                type="number"
+                                name="quantity"
+                                placeholder="Enter quantity"
+                                value={formData.quantity}
+                                onChange={handleChange}
+                                min="1"
+                                required
+                                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                            />
+                        </div>
 
-                <tbody>
-                    {fuelOrders.map((order) => (
-                        <tr key={order._id}>
-                            <td>{order.customerName}</td>
-                            <td>{order.phone}</td>
-                            <td>{order.fuelType}</td>
-                            <td>{order.quantity}</td>
-                            <td>{order.address}</td>
-                            <td>{order.status}</td>
-                            <td>
-                                <button onClick={() => handleEdit(order)}>
-                                    Edit
-                                </button>
+                        {/* Address */}
+                        <div className="md:col-span-2">
+                            <label className="block font-medium mb-2">
+                                Delivery Address
+                            </label>
 
-                                <button onClick={() => handleDelete(order._id)}>
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+                            <textarea
+                                name="address"
+                                placeholder="Enter delivery address"
+                                value={formData.address}
+                                onChange={handleChange}
+                                required
+                                rows="3"
+                                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                            />
+                        </div>
+
+                    </div>
+
+                    {/* Buttons */}
+                    <div className="flex gap-3 mt-6 flex-wrap">
+
+                        <button
+                            type="submit"
+                            className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold"
+                        >
+                            {editId ? "Update Order" : "Add Order"}
+                        </button>
+
+                        {editId && (
+                            <button
+                                type="button"
+                                onClick={handleCancel}
+                                className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg"
+                            >
+                                Cancel
+                            </button>
+                        )}
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            {/* Fuel Order Table */}
+            <div className="bg-white p-6 rounded-xl shadow">
+
+                <h2 className="text-xl font-bold text-slate-800 mb-5">
+                    Fuel Orders List
+                </h2>
+
+                <div className="overflow-x-auto">
+
+                    <table className="w-full text-left">
+
+                        <thead>
+                            <tr className="bg-slate-800 text-white">
+                                <th className="p-3">Customer</th>
+                                <th className="p-3">Phone</th>
+                                <th className="p-3">Fuel Type</th>
+                                <th className="p-3">Quantity</th>
+                                <th className="p-3">Address</th>
+                                <th className="p-3">Status</th>
+                                <th className="p-3">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {fuelOrders.length === 0 ? (
+
+                                <tr>
+                                    <td
+                                        colSpan="7"
+                                        className="text-center p-6 text-gray-500"
+                                    >
+                                        No fuel orders available.
+                                    </td>
+                                </tr>
+
+                            ) : (
+
+                                fuelOrders.map((order) => (
+
+                                    <tr
+                                        key={order._id}
+                                        className="border-b hover:bg-gray-50"
+                                    >
+
+                                        <td className="p-3">
+                                            {order.customerName}
+                                        </td>
+
+                                        <td className="p-3">
+                                            {order.phone}
+                                        </td>
+
+                                        <td className="p-3">
+                                            {order.fuelType}
+                                        </td>
+
+                                        <td className="p-3">
+                                            {order.quantity} L
+                                        </td>
+
+                                        <td className="p-3">
+                                            {order.address}
+                                        </td>
+
+                                        <td className="p-3">
+                                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                                order.status?.toLowerCase() === "delivered"
+                                                    ? "bg-green-100 text-green-700"
+                                                    : order.status?.toLowerCase() === "pending"
+                                                    ? "bg-orange-100 text-orange-700"
+                                                    : "bg-gray-100 text-gray-700"
+                                            }`}>
+                                                {order.status || "Not specified"}
+                                            </span>
+                                        </td>
+
+                                        <td className="p-3">
+                                            <div className="flex gap-2">
+
+                                                <button
+                                                    onClick={() => handleEdit(order)}
+                                                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded"
+                                                >
+                                                    Edit
+                                                </button>
+
+                                                <button
+                                                    onClick={() => handleDelete(order._id)}
+                                                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded"
+                                                >
+                                                    Delete
+                                                </button>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+
+                                ))
+
+                            )}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
 
         </div>
     );

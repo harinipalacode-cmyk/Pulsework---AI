@@ -9,10 +9,7 @@ import cors from "cors";
 
 const app = express();
 
-app.use(cookieParser());
-app.use(express.json());
-app.use(helmet());
-
+// CORS configuration
 app.use(cors({
     origin: (process.env.FRONTEND_ORIGIN || "http://localhost:5173,http://localhost:5174")
         .split(",")
@@ -20,6 +17,15 @@ app.use(cors({
         .filter(Boolean),
     credentials: true
 }));
+
+// Read JSON data from request body
+app.use(express.json());
+
+// Read cookies
+app.use(cookieParser());
+
+// Security headers
+app.use(helmet());
 
 // Fuel Order routes
 app.use("/api/FuelOrder", fuelRouter);
@@ -43,7 +49,7 @@ app.use((req, res) => {
     });
 });
 
-// Error handler
+// Error handling middleware
 app.use(errorHandler);
 
 export default app;

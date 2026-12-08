@@ -99,160 +99,304 @@ const ManagerPage = ({ customers = [], suppliers = [] }) => {
   }
 
   return (
-    <div className="p-6 bg-gray-100 min-h-screen">
+    <div className="min-h-screen bg-slate-100 p-4 md:p-8">
 
-      <h1 className="text-3xl font-bold mb-6">Manager Dashboard</h1>
+      <div className="max-w-7xl mx-auto">
 
-      {/* Customer Details */}
-      <div className="bg-white p-5 rounded shadow mb-6">
-        <h2 className="text-xl font-bold text-blue-600 mb-4">
-          Customer Details ({customers.length})
-        </h2>
+        {/* Heading */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-slate-800">
+            Manager Dashboard
+          </h1>
 
-        {customers.length === 0 ? (
-          <p>No customer forms submitted yet.</p>
-        ) : (
-          customers.map((customer, index) => (
-            <div key={`${customer.email || 'customer'}-${index}`} className="border rounded p-4 mb-3">
-              <p><b>Name:</b> {customer.name}</p>
-              <p><b>Email:</b> {customer.email}</p>
-              <p><b>Phone:</b> {customer.phone}</p>
-              <p><b>Fuel:</b> {customer.fuel}</p>
-              <p><b>Quantity:</b> {customer.quantity} Litres</p>
-              <p><b>Address:</b> {customer.address}</p>
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* Supplier Details */}
-      <div className="bg-white p-5 rounded shadow mb-6">
-        <h2 className="text-xl font-bold text-green-600 mb-4">
-          Supplier Details ({supplierData.length})
-        </h2>
-
-        {supplierData.length === 0 ? (
-          <p>No supplier forms submitted yet.</p>
-        ) : (
-          supplierData.map((supplier, index) => (
-            <div key={`${supplier.email || 'supplier'}-${index}`} className="border rounded p-4 mb-3">
-              <p><b>Name:</b> {supplier.name}</p>
-              <p><b>Email:</b> {supplier.email}</p>
-              <p><b>Phone:</b> {supplier.phone}</p>
-              <p><b>Fuel:</b> {supplier.fuel}</p>
-              <p><b>Quantity:</b> {supplier.quantity} Litres</p>
-              <p><b>Location:</b> {supplier.location}</p>
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* Manager GET, POST, PUT */}
-      <div className="bg-white p-5 rounded shadow">
-
-        <h2 className="text-xl font-bold text-purple-600 mb-4">
-          Manager Management
-        </h2>
-
-        {/* GET */}
-        <button
-          onClick={getSuppliers}
-          className="bg-blue-500 text-white p-2 rounded mb-4"
-        >
-          GET - View Suppliers
-        </button>
-
-        {showData && (
-          <p className="mb-4 text-blue-600">
-            Total Suppliers: {supplierData.length}
+          <p className="text-gray-500 mt-2">
+            Manage customer requests and supplier information.
           </p>
-        )}
+        </div>
 
-        {message && (
-          <p className="mb-4 text-purple-600">{message}</p>
-        )}
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
 
-        {/* Input Fields */}
-        <input
-          type="text"
-          placeholder="Enter name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="border p-2 rounded w-full mb-3"
-        />
+          <div className="bg-white p-6 rounded-xl shadow">
+            <p className="text-gray-500 font-medium">
+              Total Customers
+            </p>
 
-        <input
-          type="email"
-          placeholder="Enter email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="border p-2 rounded w-full mb-3"
-        />
-
-        <input
-          type="text"
-          placeholder="Enter phone"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className="border p-2 rounded w-full mb-3"
-        />
-
-        <select
-          value={fuel}
-          onChange={(e) => setFuel(e.target.value)}
-          className="border p-2 rounded w-full mb-3"
-        >
-          <option value="">Select fuel</option>
-          <option value="Petrol">Petrol</option>
-          <option value="Diesel">Diesel</option>
-        </select>
-
-        <input
-          type="number"
-          placeholder="Quantity in litres"
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-          className="border p-2 rounded w-full mb-3"
-        />
-
-        <input
-          type="text"
-          placeholder="Enter location"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          className="border p-2 rounded w-full mb-3"
-        />
-
-        {/* POST and PUT */}
-        {editIndex === null ? (
-          <button
-            onClick={addSupplier}
-            className="bg-green-500 text-white p-2 rounded"
-          >
-            POST - Add Supplier
-          </button>
-        ) : (
-          <button
-            onClick={updateSupplier}
-            className="bg-yellow-500 text-white p-2 rounded"
-          >
-            PUT - Update Supplier
-          </button>
-        )}
-
-        {/* Supplier List for Edit */}
-        {supplierData.map((supplier, index) => (
-          <div key={index} className="border rounded p-3 mt-4">
-            <p>{supplier.name} - {supplier.email}</p>
-
-            <button
-              onClick={() => editSupplier(supplier, index)}
-              className="bg-gray-700 text-white p-2 rounded mt-2"
-            >
-              Edit
-            </button>
+            <h2 className="text-3xl font-bold text-orange-500 mt-2">
+              {customers.length}
+            </h2>
           </div>
-        ))}
+
+          <div className="bg-white p-6 rounded-xl shadow">
+            <p className="text-gray-500 font-medium">
+              Total Suppliers
+            </p>
+
+            <h2 className="text-3xl font-bold text-blue-600 mt-2">
+              {supplierData.length}
+            </h2>
+          </div>
+
+        </div>
+
+        {/* Customer Details */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+
+          <div className="flex justify-between items-center flex-wrap gap-3 mb-5">
+            <h2 className="text-xl font-bold text-slate-800">
+              Customer Details
+            </h2>
+
+            <span className="bg-orange-100 text-orange-600 px-4 py-2 rounded-full text-sm font-semibold">
+              {customers.length} Customers
+            </span>
+          </div>
+
+          {customers.length === 0 ? (
+            <p className="text-gray-500 text-center py-8">
+              No customer forms submitted yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left min-w-[700px]">
+
+                <thead className="bg-slate-800 text-white">
+                  <tr>
+                    <th className="p-3">Name</th>
+                    <th className="p-3">Email</th>
+                    <th className="p-3">Phone</th>
+                    <th className="p-3">Fuel</th>
+                    <th className="p-3">Quantity</th>
+                    <th className="p-3">Address</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {customers.map((customer, index) => (
+                    <tr key={`${customer.email || 'customer'}-${index}`} className="border-b hover:bg-gray-50">
+                      <td className="p-3">{customer.name}</td>
+                      <td className="p-3">{customer.email}</td>
+                      <td className="p-3">{customer.phone}</td>
+                      <td className="p-3">{customer.fuel}</td>
+                      <td className="p-3">{customer.quantity} L</td>
+                      <td className="p-3">{customer.address}</td>
+                    </tr>
+                  ))}
+                </tbody>
+
+              </table>
+            </div>
+          )}
+
+        </div>
+
+        {/* Supplier Details */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+
+          <div className="flex justify-between items-center flex-wrap gap-3 mb-5">
+            <h2 className="text-xl font-bold text-slate-800">
+              Supplier Details
+            </h2>
+
+            <span className="bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-semibold">
+              {supplierData.length} Suppliers
+            </span>
+          </div>
+
+          {supplierData.length === 0 ? (
+            <p className="text-gray-500 text-center py-8">
+              No supplier forms submitted yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left min-w-[700px]">
+
+                <thead className="bg-slate-800 text-white">
+                  <tr>
+                    <th className="p-3">Name</th>
+                    <th className="p-3">Email</th>
+                    <th className="p-3">Phone</th>
+                    <th className="p-3">Fuel</th>
+                    <th className="p-3">Quantity</th>
+                    <th className="p-3">Location</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {supplierData.map((supplier, index) => (
+                    <tr key={`${supplier.email || 'supplier'}-${index}`} className="border-b hover:bg-gray-50">
+                      <td className="p-3">{supplier.name}</td>
+                      <td className="p-3">{supplier.email}</td>
+                      <td className="p-3">{supplier.phone}</td>
+                      <td className="p-3">{supplier.fuel}</td>
+                      <td className="p-3">{supplier.quantity} L</td>
+                      <td className="p-3">{supplier.location}</td>
+                    </tr>
+                  ))}
+                </tbody>
+
+              </table>
+            </div>
+          )}
+
+        </div>
+
+        {/* Manager Management */}
+        <div className="bg-white rounded-xl shadow-lg p-6">
+
+          <h2 className="text-xl font-bold text-slate-800 mb-2">
+            Manager Management
+          </h2>
+
+          <p className="text-gray-500 mb-6">
+            Perform GET, POST and PUT operations using Axios.
+          </p>
+
+          {/* GET */}
+          <button
+            onClick={getSuppliers}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg mb-5"
+          >
+            GET - View Suppliers
+          </button>
+
+          {showData && (
+            <p className="text-blue-600 mb-4">
+              Total Suppliers: {supplierData.length}
+            </p>
+          )}
+
+          {/* Message */}
+          {message && (
+            <p className="bg-orange-50 text-orange-700 p-3 rounded-lg mb-5">
+              {message}
+            </p>
+          )}
+
+          {/* Form */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+              type="text"
+              placeholder="Enter name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="border p-3 rounded-lg"
+            />
+
+            <input
+              type="email"
+              placeholder="Enter email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="border p-3 rounded-lg"
+            />
+
+            <input
+              type="text"
+              placeholder="Enter phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="border p-3 rounded-lg"
+            />
+
+            <select
+              value={fuel}
+              onChange={(e) => setFuel(e.target.value)}
+              className="border p-3 rounded-lg"
+            >
+              <option value="">Select fuel</option>
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+            </select>
+
+            <input
+              type="number"
+              placeholder="Quantity in litres"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className="border p-3 rounded-lg"
+            />
+
+            <input
+              type="text"
+              placeholder="Enter location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="border p-3 rounded-lg"
+            />
+
+          </div>
+
+          {/* POST and PUT */}
+          <div className="flex flex-wrap gap-3 mt-5">
+
+            {editIndex === null ? (
+              <button
+                onClick={addSupplier}
+                className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg"
+              >
+                POST - Add Supplier
+              </button>
+            ) : (
+              <button
+                onClick={updateSupplier}
+                className="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg"
+              >
+                PUT - Update Supplier
+              </button>
+            )}
+
+            {editIndex !== null && (
+              <button
+                onClick={() => {
+                  setEditIndex(null)
+                  clearForm()
+                }}
+                className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg"
+              >
+                Cancel
+              </button>
+            )}
+
+          </div>
+
+          {/* Edit Supplier List */}
+          <div className="mt-8">
+
+            <h3 className="font-bold text-lg text-slate-800 mb-4">
+              Edit Supplier Information
+            </h3>
+
+            {supplierData.map((supplier, index) => (
+              <div
+                key={`${supplier.email || 'supplier'}-${index}`}
+                className="border rounded-lg p-4 mb-3 flex justify-between items-center flex-wrap gap-3"
+              >
+
+                <div>
+                  <p className="font-semibold text-slate-800">
+                    {supplier.name}
+                  </p>
+
+                  <p className="text-gray-500 text-sm">
+                    {supplier.email}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => editSupplier(supplier, index)}
+                  className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2 rounded-lg"
+                >
+                  Edit
+                </button>
+
+              </div>
+            ))}
+
+          </div>
+
+        </div>
 
       </div>
     </div>

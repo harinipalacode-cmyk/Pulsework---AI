@@ -9,63 +9,102 @@ import {
     deleteFuelOrder,
     registerUser,
     loginUser,
+    logoutUser,
     getProfile
 } from "../controller/fuelController.js";
 
 import validateFuelOrder from "../middleware/validateFuelOrder.js";
 import upload from "../middleware/upload.js";
-import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 
 const router = express.Router();
 
-// GET all fuel orders
-router.get("/", getFuelOrders);
-
-// POST - Add fuel order with image
-router.post("/", upload.single("file"), validateFuelOrder, addFuelOrder);
-
 // REGISTER user
-router.post("/register", registerUser);
+router.post(
+    "/register",
+    registerUser
+);
 
 // LOGIN user
-router.post("/login", loginUser);
+router.post(
+    "/login",
+    loginUser
+);
+
+// LOGOUT user
+router.post(
+    "/logout",
+    logoutUser
+);
 
 // GET user profile
-router.get("/profile", authMiddleware, getProfile);
+router.get(
+    "/profile",
+    authMiddleware,
+    getProfile
+);
+
+// GET all fuel orders
+router.get(
+    "/",
+    getFuelOrders
+);
+
+// POST - Add fuel order
+router.post(
+    "/",
+    upload.single("file"),
+    validateFuelOrder,
+    addFuelOrder
+);
 
 // GET one fuel order
-router.get("/:id", getFuelOrder);
+router.get(
+    "/:id",
+    getFuelOrder
+);
 
 // PUT - Update fuel order
-router.put("/:id", validateFuelOrder, updateFuelOrder);
+router.put(
+    "/:id",
+    upload.single("file"),
+    validateFuelOrder,
+    updateFuelOrder
+);
 
 // DELETE fuel order
-router.delete("/:id", deleteFuelOrder);
+router.delete(
+    "/:id",
+    deleteFuelOrder
+);
 
-// Upload image separately
-router.post("/upload", upload.single("file"), async (req, res) => {
+// UPLOAD image separately
+router.post(
+    "/upload",
+    upload.single("file"),
+    async (req, res) => {
+        try {
+            if (!req.file) {
+                return res.status(400).json({
+                    message: "No file uploaded"
+                });
+            }
 
-    if (!req.file) {
-        return res.status(400).json({
-            message: "No file uploaded"
-        });
+            const result = await uploadToCloudinary(req.file.buffer);
+
+            return res.status(200).json({
+                message: "File uploaded successfully",
+                imageUrl: result.secure_url,
+                imagePublicId: result.public_id
+            });
+
+        } catch (error) {
+            return res.status(500).json({
+                message: error.message || "Cloudinary upload failed"
+            });
+        }
     }
-
-    try {
-        const result = await uploadToCloudinary(req.file.buffer);
-
-        return res.status(200).json({
-            message: "File uploaded successfully",
-            imageUrl: result.secure_url,
-            imagePublicId: result.public_id
-        });
-
-    } catch (error) {
-        return res.status(500).json({
-            message: error.message || "Cloudinary upload failed"
-        });
-    }
-});
+);
 
 export default router;

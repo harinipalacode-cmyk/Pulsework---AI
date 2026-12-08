@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react'
 import { z } from 'zod'
 
@@ -52,7 +53,6 @@ const SupplierPage = ({ onSubmitData }) => {
 
       console.log(result.data)
 
-      // Send supplier details to App.jsx
       onSubmitData(result.data)
 
       setForm({
@@ -67,83 +67,182 @@ const SupplierPage = ({ onSubmitData }) => {
   }
 
   return (
-    <div className="p-6">
-      <div className="bg-white p-6 rounded shadow max-w-xl mx-auto">
+    <div className="min-h-screen bg-slate-100 p-4 md:p-8">
 
-        <h1 className="text-2xl font-bold text-green-600 mb-5">
-          Supplier Details
-        </h1>
+      <div className="max-w-4xl mx-auto">
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Page Heading */}
+        <div className="mb-7">
+          <h1 className="text-3xl font-bold text-slate-800">
+            Supplier Details
+          </h1>
 
-          <input
-            name="name"
-            placeholder="Supplier Name"
-            value={form.name}
-            onChange={handleChange}
-            className="w-full border p-2 rounded"
-          />
-          {errors.name && <p className="text-red-500">{errors.name}</p>}
+          <p className="text-gray-500 mt-2">
+            Register your fuel supply details and availability.
+          </p>
+        </div>
 
-          <input
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            className="w-full border p-2 rounded"
-          />
-          {errors.email && <p className="text-red-500">{errors.email}</p>}
+        {/* Form Card */}
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
 
-          <input
-            name="phone"
-            placeholder="Phone Number"
-            value={form.phone}
-            onChange={handleChange}
-            className="w-full border p-2 rounded"
-          />
-          {errors.phone && <p className="text-red-500">{errors.phone}</p>}
+          {/* Card Header */}
+          <div className="bg-slate-800 text-white p-6">
+            <h2 className="text-xl font-bold">
+              ⛽ Supplier Registration
+            </h2>
 
-          <select
-            name="fuel"
-            value={form.fuel}
-            onChange={handleChange}
-            className="w-full border p-2 rounded"
-          >
-            <option value="">Select Fuel</option>
-            <option value="Petrol">Petrol</option>
-            <option value="Diesel">Diesel</option>
-          </select>
-          {errors.fuel && <p className="text-red-500">{errors.fuel}</p>}
+            <p className="text-gray-300 text-sm mt-2">
+              Enter your contact and fuel availability details.
+            </p>
+          </div>
 
-          <input
-            name="quantity"
-            type="number"
-            placeholder="Available Quantity in Litres"
-            value={form.quantity}
-            onChange={handleChange}
-            className="w-full border p-2 rounded"
-          />
-          {errors.quantity && <p className="text-red-500">{errors.quantity}</p>}
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="p-6 md:p-8">
 
-          <textarea
-            name="location"
-            placeholder="Supplier Location"
-            value={form.location}
-            onChange={handleChange}
-            className="w-full border p-2 rounded"
-          />
-          {errors.location && <p className="text-red-500">{errors.location}</p>}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-          <button
-            type="submit"
-            className="bg-green-500 text-white px-4 py-2 rounded w-full"
-          >
-            Submit Supplier Details
-          </button>
+              {/* Supplier Name */}
+              <div>
+                <label className="block font-semibold mb-2 text-slate-700">
+                  Supplier Name
+                </label>
 
-          {message && <p className="text-green-600">{message}</p>}
+                <input
+                  name="name"
+                  placeholder="Enter supplier name"
+                  value={form.name}
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
+                />
 
-        </form>
+                {errors.name && (
+                  <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                )}
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block font-semibold mb-2 text-slate-700">
+                  Email Address
+                </label>
+
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="Enter email"
+                  value={form.email}
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
+                />
+
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                )}
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block font-semibold mb-2 text-slate-700">
+                  Phone Number
+                </label>
+
+                <input
+                  name="phone"
+                  type="tel"
+                  placeholder="Enter phone number"
+                  value={form.phone}
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
+                />
+
+                {errors.phone && (
+                  <p className="text-red-500 text-sm mt-1">{errors.phone}</p>
+                )}
+              </div>
+
+              {/* Fuel Type */}
+              <div>
+                <label className="block font-semibold mb-2 text-slate-700">
+                  Fuel Type
+                </label>
+
+                <select
+                  name="fuel"
+                  value={form.fuel}
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
+                >
+                  <option value="">Select Fuel</option>
+                  <option value="Petrol">Petrol</option>
+                  <option value="Diesel">Diesel</option>
+                </select>
+
+                {errors.fuel && (
+                  <p className="text-red-500 text-sm mt-1">{errors.fuel}</p>
+                )}
+              </div>
+
+              {/* Quantity */}
+              <div>
+                <label className="block font-semibold mb-2 text-slate-700">
+                  Available Quantity (Litres)
+                </label>
+
+                <input
+                  name="quantity"
+                  type="number"
+                  min="0"
+                  placeholder="Enter available quantity"
+                  value={form.quantity}
+                  onChange={handleChange}
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
+                />
+
+                {errors.quantity && (
+                  <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>
+                )}
+              </div>
+
+              {/* Location */}
+              <div>
+                <label className="block font-semibold mb-2 text-slate-700">
+                  Supplier Location
+                </label>
+
+                <textarea
+                  name="location"
+                  placeholder="Enter supplier location"
+                  value={form.location}
+                  onChange={handleChange}
+                  rows="3"
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
+                />
+
+                {errors.location && (
+                  <p className="text-red-500 text-sm mt-1">{errors.location}</p>
+                )}
+              </div>
+
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold p-3 rounded-lg mt-7 transition"
+            >
+              Submit Supplier Details
+            </button>
+
+            {/* Success Message */}
+            {message && (
+              <p className="text-green-600 text-center font-semibold mt-4">
+                {message}
+              </p>
+            )}
+
+          </form>
+        </div>
+
       </div>
     </div>
   )

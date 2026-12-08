@@ -13,15 +13,15 @@ export const getFuelOrders = async (req, res) => {
 
         logger.info("All fuel orders fetched");
 
-        res.status(200).json(orders);
+        return res.status(200).json(orders);
 
     } catch (error) {
         logger.error("Error fetching fuel orders", {
             error: error.message
         });
 
-        res.status(500).json({
-            message: error.message
+        return res.status(500).json({
+            message: "Failed to fetch fuel orders"
         });
     }
 };
@@ -29,6 +29,28 @@ export const getFuelOrders = async (req, res) => {
 // POST - Add fuel order
 export const addFuelOrder = async (req, res) => {
     try {
+        const {
+            customerName,
+            phone,
+            fuelType,
+            quantity,
+            address
+        } = req.body;
+
+        if (
+            !customerName ||
+            !phone ||
+            !fuelType ||
+            quantity === undefined ||
+            quantity === null ||
+            quantity === "" ||
+            !address
+        ) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
         let imageUrl = "";
         let imagePublicId = "";
 
@@ -40,11 +62,11 @@ export const addFuelOrder = async (req, res) => {
         }
 
         const order = await FuelOrder.create({
-            customerName: req.body.customerName,
-            phone: req.body.phone,
-            fuelType: req.body.fuelType,
-            quantity: req.body.quantity,
-            address: req.body.address,
+            customerName,
+            phone,
+            fuelType,
+            quantity,
+            address,
             imageUrl,
             imagePublicId
         });
@@ -53,7 +75,7 @@ export const addFuelOrder = async (req, res) => {
             orderId: order._id
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Fuel order created successfully",
             order
         });
@@ -63,9 +85,7 @@ export const addFuelOrder = async (req, res) => {
             error: error.message
         });
 
-        res.status(500).json({
-            message: error.message
-        });
+        return handleWriteError(res, error);
     }
 };
 
@@ -80,15 +100,15 @@ export const getFuelOrder = async (req, res) => {
             });
         }
 
-        res.status(200).json(order);
+        return res.status(200).json(order);
 
     } catch (error) {
         logger.error("Error fetching fuel order", {
             error: error.message
         });
 
-        res.status(500).json({
-            message: error.message
+        return res.status(400).json({
+            message: "Invalid fuel order ID"
         });
     }
 };
@@ -96,10 +116,51 @@ export const getFuelOrder = async (req, res) => {
 // PUT - Update fuel order
 export const updateFuelOrder = async (req, res) => {
     try {
+        const {
+            customerName,
+            phone,
+            fuelType,
+            quantity,
+            address
+        } = req.body;
+
+        const updateData = {};
+
+        if (customerName !== undefined) {
+            updateData.customerName = customerName;
+        }
+
+        if (phone !== undefined) {
+            updateData.phone = phone;
+        }
+
+        if (fuelType !== undefined) {
+            updateData.fuelType = fuelType;
+        }
+
+        if (quantity !== undefined) {
+            updateData.quantity = quantity;
+        }
+
+        if (address !== undefined) {
+            updateData.address = address;
+        }
+
+        // Upload new image if provided
+        if (req.file) {
+            const result = await uploadToCloudinary(req.file.buffer);
+
+            updateData.imageUrl = result.secure_url;
+            updateData.imagePublicId = result.public_id;
+        }
+
         const order = await FuelOrder.findByIdAndUpdate(
             req.params.id,
-            req.body,
-            { new: true, runValidators: true }
+            updateData,
+            {
+                new: true,
+                runValidators: true
+            }
         );
 
         if (!order) {
@@ -112,7 +173,7 @@ export const updateFuelOrder = async (req, res) => {
             orderId: order._id
         });
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Fuel order updated successfully",
             order
         });
@@ -122,9 +183,7 @@ export const updateFuelOrder = async (req, res) => {
             error: error.message
         });
 
-        res.status(400).json({
-            message: error.message
-        });
+        return handleWriteError(res, error, 400);
     }
 };
 
@@ -143,7 +202,7 @@ export const deleteFuelOrder = async (req, res) => {
             orderId: order._id
         });
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Fuel order deleted successfully"
         });
 
@@ -152,8 +211,8 @@ export const deleteFuelOrder = async (req, res) => {
             error: error.message
         });
 
-        res.status(500).json({
-            message: error.message
+        return res.status(400).json({
+            message: "Invalid fuel order ID"
         });
     }
 };
@@ -165,7 +224,8 @@ export const registerUser = async (req, res) => {
 
         if (
             !name ||
-            !email ||
+            typeof email !== "string" ||
+            !email.trim() ||
             !phone ||
             typeof password !== "string" ||
             !password
@@ -175,13 +235,17 @@ export const registerUser = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({
-            email: email.trim().toLowerCase()
-        });
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: "Password must contain at least 6 characters"
+            });
+        }
 
-        if (existingUser) {
+        const normalizedEmail = email.trim().toLowerCase();
+
+        if (await emailAlreadyRegistered(normalizedEmail)) {
             return res.status(409).json({
-                message: "Email already registered"
+                message: "Email address is already registered"
             });
         }
 
@@ -189,7 +253,7 @@ export const registerUser = async (req, res) => {
 
         const user = await User.create({
             name,
-            email: email.trim().toLowerCase(),
+            email: normalizedEmail,
             phone,
             password: hashedPassword,
             role: "customer"
@@ -199,7 +263,8 @@ export const registerUser = async (req, res) => {
             userId: user._id
         });
 
-        res.status(201).json({
+        return res.status(201).json({
+            success: true,
             message: "Registration successful"
         });
 
@@ -208,15 +273,7 @@ export const registerUser = async (req, res) => {
             error: error.message
         });
 
-        if (error.code === 11000) {
-            return res.status(409).json({
-                message: "Email already registered"
-            });
-        }
-
-        res.status(500).json({
-            message: error.message
-        });
+        return handleWriteError(res, error);
     }
 };
 
@@ -280,7 +337,7 @@ export const loginUser = async (req, res) => {
             userId: user._id
         });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Login successful"
         });
@@ -290,8 +347,35 @@ export const loginUser = async (req, res) => {
             error: error.message
         });
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Login failed"
+        });
+    }
+};
+
+// LOGOUT USER
+export const logoutUser = async (req, res) => {
+    try {
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax"
+        });
+
+        logger.info("User logged out");
+
+        return res.status(200).json({
+            success: true,
+            message: "Logout successful"
+        });
+
+    } catch (error) {
+        logger.error("Error logging out user", {
+            error: error.message
+        });
+
+        return res.status(500).json({
+            message: "Logout failed"
         });
     }
 };
@@ -299,9 +383,8 @@ export const loginUser = async (req, res) => {
 // GET USER PROFILE
 export const getProfile = async (req, res) => {
     try {
-        const user = await User.findById(
-            req.user.id
-        ).select("-password");
+        const user = await User.findById(req.user.id)
+            .select("-password");
 
         if (!user) {
             return res.status(404).json({
@@ -313,7 +396,7 @@ export const getProfile = async (req, res) => {
             userId: user._id
         });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             user
         });
@@ -323,8 +406,44 @@ export const getProfile = async (req, res) => {
             error: error.message
         });
 
-        res.status(500).json({
+        return res.status(500).json({
+            message: "Unable to fetch profile"
+        });
+    }
+};
+
+// Check whether email already exists
+const emailAlreadyRegistered = async (email) => {
+    if (typeof email !== "string" || !email.trim()) {
+        return false;
+    }
+
+    return Boolean(
+        await User.exists({
+            email: email.trim().toLowerCase()
+        })
+    );
+};
+
+// Handle database errors
+const handleWriteError = (res, error, fallbackStatus = 500) => {
+
+    if (error.code === 11000) {
+        return res.status(409).json({
+            message: "Email address is already registered"
+        });
+    }
+
+    if (
+        error.name === "ValidationError" ||
+        error.name === "CastError"
+    ) {
+        return res.status(400).json({
             message: error.message
         });
     }
+
+    return res.status(fallbackStatus).json({
+        message: error.message
+    });
 };
