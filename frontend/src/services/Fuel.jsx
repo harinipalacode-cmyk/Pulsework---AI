@@ -93,3 +93,14 @@ export const getProfile = async () => {
     );
     return response.data;
 };
+
+// LOGOUT
+export const logoutUser = async () => {
+    const response = await axios.post(
+        `${API_URL}/logout`,
+        {},
+        { withCredentials: true }
+    );
+
+    return response.data;
+};
