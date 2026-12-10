@@ -1,5 +1,8 @@
 
 import React, { useState } from "react";
+import axios from "axios";
+
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
 const Chatbot = () => {
 
@@ -19,30 +22,20 @@ const Chatbot = () => {
         setAnswer("");
 
         try {
-            const response = await fetch(
-                "http://localhost:5001/api/ai/ask",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        question: question
-                    })
-                }
+            const response = await axios.post(
+                `${BASE_URL.replace(/\/$/, "")}/api/ai/ask`,
+                { question: question },
+                { withCredentials: true }
             );
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Something went wrong");
-            }
-
-            setAnswer(data.answer);
+            setAnswer(response.data.answer);
             setQuestion("");
 
         } catch (error) {
-            setAnswer(error.message || "Unable to connect to the server");
+            setAnswer(
+                error.response?.data?.message ||
+                "Unable to connect to the server"
+            );
         } finally {
             setLoading(false);
         }
@@ -53,7 +46,6 @@ const Chatbot = () => {
 
             <div className="max-w-4xl mx-auto">
 
-                {/* Heading */}
                 <div className="mb-6">
                     <h1 className="text-3xl font-bold text-slate-800">
                         AI Assistant
@@ -64,10 +56,8 @@ const Chatbot = () => {
                     </p>
                 </div>
 
-                {/* Chat Container */}
                 <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
 
-                    {/* Chat Header */}
                     <div className="bg-slate-800 text-white p-5 flex items-center gap-4">
 
                         <div className="bg-orange-500 p-3 rounded-full text-2xl">
@@ -86,7 +76,6 @@ const Chatbot = () => {
 
                     </div>
 
-                    {/* Chat Messages */}
                     <div className="p-6 min-h-80 bg-gray-50">
 
                         {!answer && !loading && (
@@ -136,7 +125,6 @@ const Chatbot = () => {
 
                     </div>
 
-                    {/* Input Area */}
                     <div className="border-t p-5">
 
                         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">

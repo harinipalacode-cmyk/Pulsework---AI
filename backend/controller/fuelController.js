@@ -277,6 +277,7 @@ export const registerUser = async (req, res) => {
     }
 };
 
+
 // LOGIN USER
 export const loginUser = async (req, res) => {
     try {
@@ -326,10 +327,11 @@ export const loginUser = async (req, res) => {
             }
         );
 
+        // Set authentication cookie
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
             maxAge: 24 * 60 * 60 * 1000
         });
 
@@ -353,13 +355,16 @@ export const loginUser = async (req, res) => {
     }
 };
 
+
 // LOGOUT USER
 export const logoutUser = async (req, res) => {
     try {
+
+        // Clear authentication cookie
         res.clearCookie("token", {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax"
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
         });
 
         logger.info("User logged out");

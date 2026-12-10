@@ -1,15 +1,18 @@
+
 import mongoose from "mongoose";
 
-const connectDB = async () => {
+async function connectDB() {
     try {
         await mongoose.connect(process.env.MONGO_URI);
 
         console.log("MongoDB Atlas connected successfully");
 
     } catch (error) {
-        console.error("MongoDB connection failed:", error.message);
+        console.log("Database connection failed");
+        console.log(error.message);
+
         throw error;
     }
-};
+}
 
 export default connectDB;

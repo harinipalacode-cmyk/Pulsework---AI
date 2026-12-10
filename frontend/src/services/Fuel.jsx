@@ -1,7 +1,9 @@
 
 import axios from "axios";
 
-const API_URL = "http://localhost:5001/api/FuelOrder";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
+
+const API_URL = `${BASE_URL.replace(/\/$/, "")}/api/FuelOrder`;
 
 // GET - Get all fuel orders
 export const getFuelOrders = async () => {
@@ -35,28 +37,25 @@ export const deleteFuelOrder = async (id) => {
     return response.data;
 };
 
-// LOGIN - User login
+// LOGIN
 export const loginUser = async (user) => {
     const response = await axios.post(
         `${API_URL}/login`,
         user,
         { withCredentials: true }
     );
-
     return response.data;
 };
 
-// REGISTER - User registration
+// REGISTER
 export const registerUser = async (user) => {
     const response = await axios.post(
         `${API_URL}/register`,
         user,
         { withCredentials: true }
     );
-
     return response.data;
 };
-
 
 // Supplier and Manager: Update delivery status
 export const updateDeliveryStatus = async (id, status) => {
@@ -65,10 +64,8 @@ export const updateDeliveryStatus = async (id, status) => {
         { status },
         { withCredentials: true }
     );
-
     return response.data;
 };
-
 
 // Manager: Get all registered users
 export const getAllUsers = async () => {
@@ -76,10 +73,8 @@ export const getAllUsers = async () => {
         `${API_URL}/users`,
         { withCredentials: true }
     );
-
     return response.data;
 };
-
 
 // Manager: Get order summary
 export const getOrderSummary = async () => {
@@ -87,6 +82,14 @@ export const getOrderSummary = async () => {
         `${API_URL}/summary`,
         { withCredentials: true }
     );
+    return response.data;
+};
 
+// Check logged-in user
+export const getProfile = async () => {
+    const response = await axios.get(
+        `${API_URL}/profile`,
+        { withCredentials: true }
+    );
     return response.data;
 };

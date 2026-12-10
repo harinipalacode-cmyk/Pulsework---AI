@@ -5,36 +5,38 @@ import dotenv from "dotenv";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 
-// Load environment variables from backend/.env
 dotenv.config({
     path: fileURLToPath(new URL("./.env", import.meta.url))
 });
 
-import app from "./app.js";
-import connectDB from "./config/db.js";
-import socketAuth from "./middleware/socketAuth.js";
+// Import application after loading environment variables
+const { default: app } = await import("./app.js");
+const { default: connectDB } = await import("./config/db.js");
+const { default: socketAuth } = await import("./middleware/socketAuth.js");
 
-// Server port
 const PORT = process.env.PORT || 5001;
 
-// Create HTTP server
+// Allowed frontend origins
+const allowedOrigins = (
+    process.env.FRONTEND_ORIGIN ||
+    "http://localhost:5173,http://localhost:5174"
+)
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 const server = createServer(app);
 
-// Create Socket.IO server
+// Socket.IO configuration
 const io = new Server(server, {
     cors: {
-        origin: [
-            "http://localhost:5173",
-            "http://localhost:5174"
-        ],
+        origin: allowedOrigins,
         credentials: true
     }
 });
 
-// Socket authentication
 io.use(socketAuth);
 
-// Handle socket connection
 io.on("connection", (socket) => {
     console.log("User connected:", socket.id);
     console.log("Authenticated user:", socket.user.id);
@@ -44,10 +46,8 @@ io.on("connection", (socket) => {
     });
 });
 
-// Start server
 async function startServer() {
     try {
-        // Configure MongoDB DNS servers
         const dnsServers = (process.env.MONGO_DNS_SERVERS || "")
             .split(",")
             .map((server) => server.trim())
@@ -57,10 +57,8 @@ async function startServer() {
             dns.setServers(dnsServers);
         }
 
-        // Connect MongoDB
         await connectDB();
 
-        // Start HTTP and Socket.IO server
         server.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });

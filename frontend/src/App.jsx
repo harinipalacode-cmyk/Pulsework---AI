@@ -26,7 +26,7 @@ import {
 } from 'react-router-dom'
 
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import { getProfile } from './services/Fuel'
 
 // Check whether the user is logged in
 function ProtectedRoute({ children }) {
@@ -37,11 +37,7 @@ function ProtectedRoute({ children }) {
 
         const checkLogin = async () => {
             try {
-                await axios.get(
-                    "http://localhost:5001/api/FuelOrder/profile",
-                    { withCredentials: true }
-                )
-
+                await getProfile()
                 setIsAuthenticated(true)
 
             } catch (error) {
@@ -113,7 +109,7 @@ const App = () => {
                                 element={<Login />}
                             />
 
-                            {/* Home page - Protected */}
+                            {/* Home page */}
                             <Route
                                 path="/home"
                                 element={
