@@ -18,8 +18,55 @@ import Register from './pages/Register'
 import Login from './pages/Login'
 import Chatbot from './components/chatbot'
 
-import { Routes, Route, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import {
+    Routes,
+    Route,
+    useLocation,
+    Navigate
+} from 'react-router-dom'
+
+import { useState, useEffect } from 'react'
+import axios from 'axios'
+
+// Check whether the user is logged in
+function ProtectedRoute({ children }) {
+
+    const [isAuthenticated, setIsAuthenticated] = useState(null)
+
+    useEffect(() => {
+
+        const checkLogin = async () => {
+            try {
+                await axios.get(
+                    "http://localhost:5001/api/FuelOrder/profile",
+                    { withCredentials: true }
+                )
+
+                setIsAuthenticated(true)
+
+            } catch (error) {
+                setIsAuthenticated(false)
+            }
+        }
+
+        checkLogin()
+
+    }, [])
+
+    if (isAuthenticated === null) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <p className="text-lg font-semibold text-gray-600">
+                    Checking login...
+                </p>
+            </div>
+        )
+    }
+
+    return isAuthenticated
+        ? children
+        : <Navigate to="/login" replace />
+}
 
 const App = () => {
 
@@ -28,7 +75,7 @@ const App = () => {
 
     const location = useLocation()
 
-    // Hide Navbar and Sidebar on Login and Register pages
+    // Hide Navbar and Sidebar on authentication pages
     const authPage =
         location.pathname === '/login' ||
         location.pathname === '/register'
@@ -48,55 +95,146 @@ const App = () => {
 
                         <Routes>
 
-                            <Route path="/" element={<Home />} />
+                            {/* First page: Register */}
+                            <Route
+                                path="/"
+                                element={<Navigate to="/register" replace />}
+                            />
 
-                            <Route path="/dashboard" element={<Dashboard />} />
+                            {/* Register page */}
+                            <Route
+                                path="/register"
+                                element={<Register />}
+                            />
 
-                            <Route path="/fuelorders" element={<FuelOrders />} />
+                            {/* Login page */}
+                            <Route
+                                path="/login"
+                                element={<Login />}
+                            />
 
-                            <Route path="/myrequests" element={<MyRequests />} />
+                            {/* Home page - Protected */}
+                            <Route
+                                path="/home"
+                                element={
+                                    <ProtectedRoute>
+                                        <Home />
+                                    </ProtectedRoute>
+                                }
+                            />
 
-                            <Route path="/trackdelivery" element={<TrackDelivery />} />
+                            {/* Dashboard */}
+                            <Route
+                                path="/dashboard"
+                                element={
+                                    <ProtectedRoute>
+                                        <Dashboard />
+                                    </ProtectedRoute>
+                                }
+                            />
 
-                            <Route path="/settings" element={<Settings />} />
+                            {/* Fuel Orders */}
+                            <Route
+                                path="/fuelorders"
+                                element={
+                                    <ProtectedRoute>
+                                        <FuelOrders />
+                                    </ProtectedRoute>
+                                }
+                            />
 
-                            <Route path="/chatbot" element={<Chatbot />} />
+                            {/* My Requests */}
+                            <Route
+                                path="/myrequests"
+                                element={
+                                    <ProtectedRoute>
+                                        <MyRequests />
+                                    </ProtectedRoute>
+                                }
+                            />
 
+                            {/* Track Delivery */}
+                            <Route
+                                path="/trackdelivery"
+                                element={
+                                    <ProtectedRoute>
+                                        <TrackDelivery />
+                                    </ProtectedRoute>
+                                }
+                            />
+
+                            {/* Settings */}
+                            <Route
+                                path="/settings"
+                                element={
+                                    <ProtectedRoute>
+                                        <Settings />
+                                    </ProtectedRoute>
+                                }
+                            />
+
+                            {/* AI Chatbot */}
+                            <Route
+                                path="/chatbot"
+                                element={
+                                    <ProtectedRoute>
+                                        <Chatbot />
+                                    </ProtectedRoute>
+                                }
+                            />
+
+                            {/* Customer */}
                             <Route
                                 path="/customer"
                                 element={
-                                    <CustomerPage
-                                        onSubmitData={(data) =>
-                                            setCustomers((current) => [...current, data])
-                                        }
-                                    />
+                                    <ProtectedRoute>
+                                        <CustomerPage
+                                            onSubmitData={(data) =>
+                                                setCustomers((current) => [
+                                                    ...current,
+                                                    data
+                                                ])
+                                            }
+                                        />
+                                    </ProtectedRoute>
                                 }
                             />
 
+                            {/* Supplier */}
                             <Route
                                 path="/supplier"
                                 element={
-                                    <SupplierPage
-                                        onSubmitData={(data) =>
-                                            setSuppliers((current) => [...current, data])
-                                        }
-                                    />
+                                    <ProtectedRoute>
+                                        <SupplierPage
+                                            onSubmitData={(data) =>
+                                                setSuppliers((current) => [
+                                                    ...current,
+                                                    data
+                                                ])
+                                            }
+                                        />
+                                    </ProtectedRoute>
                                 }
                             />
 
+                            {/* Manager */}
                             <Route
                                 path="/manager"
                                 element={
-                                    <ManagerPage
-                                        customers={customers}
-                                        suppliers={suppliers}
-                                    />
+                                    <ProtectedRoute>
+                                        <ManagerPage
+                                            customers={customers}
+                                            suppliers={suppliers}
+                                        />
+                                    </ProtectedRoute>
                                 }
                             />
 
-                            <Route path="/register" element={<Register />} />
-
-                            <Route path="/login" element={<Login />} />
+                            {/* Unknown URL */}
+                            <Route
+                                path="*"
+                                element={<Navigate to="/register" replace />}
+                            />
 
                         </Routes>
 

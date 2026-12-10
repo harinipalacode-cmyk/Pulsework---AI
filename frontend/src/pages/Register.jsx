@@ -1,15 +1,19 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/Fuel";
 
 function Register() {
+    const navigate = useNavigate();
+
     const [form, setForm] = useState({
         name: "",
         email: "",
         phone: "",
         password: ""
     });
+
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         setForm({
@@ -22,11 +26,28 @@ function Register() {
         e.preventDefault();
 
         try {
+            setLoading(true);
+
             const response = await registerUser(form);
 
-            alert(response.message);
+            alert(response.message || "Registration successful!");
+
+            setForm({
+                name: "",
+                email: "",
+                phone: "",
+                password: ""
+            });
+
+            navigate("/login");
+
         } catch (error) {
-            alert(error.response?.data?.message || "Registration failed");
+            alert(
+                error.response?.data?.message ||
+                "Registration failed. Please try again."
+            );
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -35,7 +56,6 @@ function Register() {
 
             <div className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
 
-                {/* Heading */}
                 <div className="text-center mb-7">
                     <div className="text-5xl mb-3">⛽</div>
 
@@ -48,7 +68,6 @@ function Register() {
                     </p>
                 </div>
 
-                {/* Registration Form */}
                 <form onSubmit={handleSubmit}>
 
                     <label className="block font-semibold mb-2">
@@ -109,14 +128,14 @@ function Register() {
 
                     <button
                         type="submit"
-                        className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold p-3 rounded-lg transition"
+                        disabled={loading}
+                        className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white font-semibold p-3 rounded-lg transition"
                     >
-                        Create Account
+                        {loading ? "Creating Account..." : "Create Account"}
                     </button>
 
                 </form>
 
-                {/* Login Link */}
                 <p className="text-center text-gray-600 mt-6">
                     Already have an account?{" "}
                     <Link

@@ -10,8 +10,13 @@ import {
     registerUser,
     loginUser,
     logoutUser,
-    getProfile
+    getProfile,
+    updateDeliveryStatus,
+    getAllUsers,
+    getOrderSummary
 } from "../controller/fuelController.js";
+
+import roleMiddleware from "../middleware/roleMiddleware.js";
 
 import validateFuelOrder from "../middleware/validateFuelOrder.js";
 import upload from "../middleware/upload.js";
@@ -44,6 +49,32 @@ router.get(
     authMiddleware,
     getProfile
 );
+
+
+ // Supplier and Manager: Update delivery status
+router.patch(
+    "/:id/status",
+    authMiddleware,
+    roleMiddleware("supplier", "manager"),
+    updateDeliveryStatus
+);
+
+// Manager: View all registered users
+router.get(
+    "/users",
+    authMiddleware,
+    roleMiddleware("manager"),
+    getAllUsers
+);
+
+// Manager: View order summary
+router.get(
+    "/summary",
+    authMiddleware,
+    roleMiddleware("manager"),
+    getOrderSummary
+);
+
 
 // GET all fuel orders
 router.get(

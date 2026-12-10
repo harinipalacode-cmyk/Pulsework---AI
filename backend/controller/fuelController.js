@@ -447,3 +447,97 @@ const handleWriteError = (res, error, fallbackStatus = 500) => {
         message: error.message
     });
 };
+
+
+// Update delivery status
+export const updateDeliveryStatus = async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        const allowedStatuses = [
+            "Pending",
+            "Accepted",
+            "Processing",
+            "Delivered",
+            "Rejected"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid delivery status"
+            });
+        }
+
+        const order = await FuelOrder.findByIdAndUpdate(
+            req.params.id,
+            { status },
+            { new: true, runValidators: true }
+        );
+
+        if (!order) {
+            return res.status(404).json({
+                message: "Fuel order not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Delivery status updated successfully",
+            order
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to update delivery status",
+            error: error.message
+        });
+    }
+};
+
+
+// Manager: View all registered users
+export const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find()
+            .select("-password")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            users
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch users",
+            error: error.message
+        });
+    }
+};
+
+
+// Manager: View order summary
+export const getOrderSummary = async (req, res) => {
+    try {
+        const totalOrders = await FuelOrder.countDocuments();
+
+        const pendingOrders = await FuelOrder.countDocuments({
+            status: "Pending"
+        });
+
+        const deliveredOrders = await FuelOrder.countDocuments({
+            status: "Delivered"
+        });
+
+        res.status(200).json({
+            totalOrders,
+            pendingOrders,
+            deliveredOrders
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch order summary",
+            error: error.message
+        });
+    }
+};
+

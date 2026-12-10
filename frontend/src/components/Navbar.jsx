@@ -20,7 +20,7 @@ const Navbar = () => {
       <div className="flex gap-2 flex-wrap items-center">
 
         <Link
-          to="/"
+          to="/home"
           className="px-4 py-2 rounded-lg hover:bg-orange-500 hover:text-white transition"
         >
           Home

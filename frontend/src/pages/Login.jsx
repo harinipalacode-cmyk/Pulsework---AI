@@ -1,17 +1,22 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/Fuel";
 import socket from "../services/socket";
 
 function Login() {
+    const navigate = useNavigate();
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
         try {
+            setLoading(true);
+
             const response = await loginUser({
                 email: email,
                 password: password
@@ -20,15 +25,24 @@ function Login() {
             // Connect Socket.IO after successful login
             socket.connect();
 
-            alert(response.message);
+            alert(response.message || "Login successful!");
+
+            // Navigate to Dashboard
+            navigate("/home");
 
         } catch (error) {
-            alert(error.response?.data?.message || error.message);
+            alert(
+                error.response?.data?.message ||
+                "Invalid email or password"
+            );
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
         <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+
             <div className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
 
                 <div className="text-center mb-8">
@@ -44,6 +58,7 @@ function Login() {
                 </div>
 
                 <form onSubmit={handleLogin}>
+
                     <label className="block font-semibold mb-2">
                         Email Address
                     </label>
@@ -72,10 +87,12 @@ function Login() {
 
                     <button
                         type="submit"
-                        className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold p-3 rounded-lg"
+                        disabled={loading}
+                        className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white font-semibold p-3 rounded-lg"
                     >
-                        Login
+                        {loading ? "Logging in..." : "Login"}
                     </button>
+
                 </form>
 
                 <p className="text-center text-gray-600 mt-6">

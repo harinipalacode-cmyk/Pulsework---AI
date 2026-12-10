@@ -1,6 +1,10 @@
 
 import { useState, useEffect } from 'react'
 import { z } from 'zod'
+import {
+  getFuelOrders,
+  updateDeliveryStatus
+} from '../services/Fuel'
 
 const supplierSchema = z.object({
   name: z.string().min(3, "Name must contain 3 characters"),
@@ -24,6 +28,56 @@ const SupplierPage = ({ onSubmitData }) => {
 
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState({})
+
+  // Fuel order states
+  const [orders, setOrders] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [orderMessage, setOrderMessage] = useState('')
+
+  // Fetch available fuel orders
+  const fetchOrders = async () => {
+    try {
+      setLoading(true)
+      setOrderMessage('')
+
+      const data = await getFuelOrders()
+
+      setOrders(
+        Array.isArray(data)
+          ? data
+          : data.orders || []
+      )
+
+    } catch (error) {
+      setOrderMessage(
+        error.response?.data?.message || "Unable to fetch fuel orders"
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchOrders()
+  }, [])
+
+  // Update delivery status
+  const handleStatusChange = async (id, status) => {
+    try {
+      setOrderMessage('')
+
+      await updateDeliveryStatus(id, status)
+
+      setOrderMessage('Delivery status updated successfully!')
+
+      fetchOrders()
+
+    } catch (error) {
+      setOrderMessage(
+        error.response?.data?.message || "Unable to update delivery status"
+      )
+    }
+  }
 
   useEffect(() => {
     console.log("Supplier form changed")
@@ -69,7 +123,7 @@ const SupplierPage = ({ onSubmitData }) => {
   return (
     <div className="min-h-screen bg-slate-100 p-4 md:p-8">
 
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto">
 
         {/* Page Heading */}
         <div className="mb-7">
@@ -78,14 +132,13 @@ const SupplierPage = ({ onSubmitData }) => {
           </h1>
 
           <p className="text-gray-500 mt-2">
-            Register your fuel supply details and availability.
+            Register your fuel supply details and manage fuel deliveries.
           </p>
         </div>
 
-        {/* Form Card */}
-        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+        {/* Supplier Registration */}
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden mb-8">
 
-          {/* Card Header */}
           <div className="bg-slate-800 text-white p-6">
             <h2 className="text-xl font-bold">
               ⛽ Supplier Registration
@@ -96,7 +149,6 @@ const SupplierPage = ({ onSubmitData }) => {
             </p>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="p-6 md:p-8">
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -225,7 +277,6 @@ const SupplierPage = ({ onSubmitData }) => {
 
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold p-3 rounded-lg mt-7 transition"
@@ -233,7 +284,6 @@ const SupplierPage = ({ onSubmitData }) => {
               Submit Supplier Details
             </button>
 
-            {/* Success Message */}
             {message && (
               <p className="text-green-600 text-center font-semibold mt-4">
                 {message}
@@ -241,6 +291,103 @@ const SupplierPage = ({ onSubmitData }) => {
             )}
 
           </form>
+        </div>
+
+        {/* Available Fuel Orders */}
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+
+          <div className="bg-slate-800 text-white p-6 flex justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">
+                🚚 Available Fuel Orders
+              </h2>
+
+              <p className="text-gray-300 text-sm mt-2">
+                View customer orders and update delivery status.
+              </p>
+            </div>
+
+            <button
+              onClick={fetchOrders}
+              className="bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-lg text-sm"
+            >
+              Refresh
+            </button>
+          </div>
+
+          <div className="p-6">
+
+            {orderMessage && (
+              <p className="text-center text-blue-600 font-semibold mb-4">
+                {orderMessage}
+              </p>
+            )}
+
+            {loading ? (
+              <p className="text-center text-gray-500">
+                Loading fuel orders...
+              </p>
+            ) : orders.length === 0 ? (
+              <p className="text-center text-gray-500">
+                No fuel orders available.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+
+                <table className="w-full text-left border-collapse">
+
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-700">
+                      <th className="p-3">Customer</th>
+                      <th className="p-3">Phone</th>
+                      <th className="p-3">Fuel</th>
+                      <th className="p-3">Quantity</th>
+                      <th className="p-3">Address</th>
+                      <th className="p-3">Status</th>
+                      <th className="p-3">Update Status</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {orders.map((order) => (
+                      <tr key={order._id} className="border-b">
+
+                        <td className="p-3">{order.customerName}</td>
+                        <td className="p-3">{order.phone}</td>
+                        <td className="p-3">{order.fuelType}</td>
+                        <td className="p-3">{order.quantity} L</td>
+                        <td className="p-3">{order.address}</td>
+
+                        <td className="p-3 font-semibold">
+                          {order.status || "Pending"}
+                        </td>
+
+                        <td className="p-3">
+                          <select
+                            value={order.status || "Pending"}
+                            onChange={(e) =>
+                              handleStatusChange(order._id, e.target.value)
+                            }
+                            className="border border-gray-300 rounded-lg p-2"
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Accepted">Accepted</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Rejected">Rejected</option>
+                          </select>
+                        </td>
+
+                      </tr>
+                    ))}
+                  </tbody>
+
+                </table>
+
+              </div>
+            )}
+
+          </div>
         </div>
 
       </div>

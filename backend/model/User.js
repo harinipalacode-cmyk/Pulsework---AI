@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
@@ -30,7 +29,7 @@ const userSchema = new mongoose.Schema({
 
     role: {
         type: String,
-        enum: ["customer", "manager"],
+        enum: ["customer", "supplier", "manager"],
         default: "customer"
     }
 });

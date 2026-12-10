@@ -1,13 +1,11 @@
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { z } from 'zod'
 
 const customerSchema = z.object({
   name: z.string().min(3, "Name must contain 3 characters"),
   email: z.string().email("Invalid email"),
   phone: z.string().min(10, "Phone must contain at least 10 digits"),
-  fuel: z.string().min(1, "Select fuel"),
-  quantity: z.coerce.number().positive("Enter a valid quantity"),
   address: z.string().min(5, "Enter your address")
 })
 
@@ -17,17 +15,11 @@ const CustomerPage = ({ onSubmitData }) => {
     name: '',
     email: '',
     phone: '',
-    fuel: '',
-    quantity: '',
     address: ''
   })
 
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState({})
-
-  useEffect(() => {
-    console.log("Customer form changed")
-  }, [form])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -59,8 +51,6 @@ const CustomerPage = ({ onSubmitData }) => {
         name: '',
         email: '',
         phone: '',
-        fuel: '',
-        quantity: '',
         address: ''
       })
     }
@@ -71,32 +61,28 @@ const CustomerPage = ({ onSubmitData }) => {
 
       <div className="max-w-4xl mx-auto">
 
-        {/* Page Heading */}
         <div className="mb-7">
           <h1 className="text-3xl font-bold text-slate-800">
-            Customer Fuel Request
+            Customer Management
           </h1>
 
           <p className="text-gray-500 mt-2">
-            Fill in your details to request emergency fuel delivery.
+            Register and manage customer information.
           </p>
         </div>
 
-        {/* Form Card */}
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
 
-          {/* Card Header */}
           <div className="bg-slate-800 text-white p-6">
             <h2 className="text-xl font-bold">
-              🚚 Request Fuel Delivery
+              👤 Customer Registration
             </h2>
 
             <p className="text-gray-300 text-sm mt-2">
-              Enter your information and delivery details below.
+              Enter your personal and contact details below.
             </p>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="p-6 md:p-8">
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -166,62 +152,15 @@ const CustomerPage = ({ onSubmitData }) => {
                 )}
               </div>
 
-              {/* Fuel Type */}
+              {/* Address */}
               <div>
                 <label className="block font-semibold mb-2 text-slate-700">
-                  Fuel Type
-                </label>
-
-                <select
-                  name="fuel"
-                  value={form.fuel}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
-                >
-                  <option value="">Select Fuel</option>
-                  <option value="Petrol">Petrol</option>
-                  <option value="Diesel">Diesel</option>
-                </select>
-
-                {errors.fuel && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.fuel}
-                  </p>
-                )}
-              </div>
-
-              {/* Quantity */}
-              <div>
-                <label className="block font-semibold mb-2 text-slate-700">
-                  Quantity (Litres)
-                </label>
-
-                <input
-                  name="quantity"
-                  type="number"
-                  min="0"
-                  placeholder="Enter quantity"
-                  value={form.quantity}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-
-                {errors.quantity && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.quantity}
-                  </p>
-                )}
-              </div>
-
-              {/* Delivery Address */}
-              <div>
-                <label className="block font-semibold mb-2 text-slate-700">
-                  Delivery Address
+                  Customer Address
                 </label>
 
                 <textarea
                   name="address"
-                  placeholder="Enter your delivery address"
+                  placeholder="Enter your address"
                   value={form.address}
                   onChange={handleChange}
                   rows="3"
@@ -237,15 +176,13 @@ const CustomerPage = ({ onSubmitData }) => {
 
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold p-3 rounded-lg mt-7 transition"
             >
-              Submit Fuel Request
+              Register Customer
             </button>
 
-            {/* Success Message */}
             {message && (
               <p className="text-green-600 text-center font-semibold mt-4">
                 {message}
@@ -254,7 +191,6 @@ const CustomerPage = ({ onSubmitData }) => {
 
           </form>
         </div>
-
       </div>
     </div>
   )

@@ -56,3 +56,37 @@ export const registerUser = async (user) => {
 
     return response.data;
 };
+
+
+// Supplier and Manager: Update delivery status
+export const updateDeliveryStatus = async (id, status) => {
+    const response = await axios.patch(
+        `${API_URL}/${id}/status`,
+        { status },
+        { withCredentials: true }
+    );
+
+    return response.data;
+};
+
+
+// Manager: Get all registered users
+export const getAllUsers = async () => {
+    const response = await axios.get(
+        `${API_URL}/users`,
+        { withCredentials: true }
+    );
+
+    return response.data;
+};
+
+
+// Manager: Get order summary
+export const getOrderSummary = async () => {
+    const response = await axios.get(
+        `${API_URL}/summary`,
+        { withCredentials: true }
+    );
+
+    return response.data;
+};
