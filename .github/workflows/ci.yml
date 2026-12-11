@@ -10,7 +10,7 @@ on:
       - main
 
 jobs:
-  # 1. Frontend Build
+  # 1. Frontend Build and Lint
   frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest
@@ -21,10 +21,10 @@ jobs:
 
     steps:
       - name: Get project code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -54,10 +54,10 @@ jobs:
 
     steps:
       - name: Get project code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -82,17 +82,22 @@ jobs:
 
     steps:
       - name: Get project code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Install Snyk
         run: npm install -g snyk
 
-      # Frontend scan
+      - name: Authenticate Snyk
+        run: snyk auth "$SNYK_TOKEN"
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # Frontend Security Scan
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
@@ -103,7 +108,7 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-      # Backend scan
+      # Backend Security Scan
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci

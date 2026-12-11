@@ -40,7 +40,7 @@ function ProtectedRoute({ children }) {
                 await getProfile()
                 setIsAuthenticated(true)
 
-            } catch (error) {
+            } catch{
                 setIsAuthenticated(false)
             }
         }

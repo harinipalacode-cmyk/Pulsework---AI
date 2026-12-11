@@ -8,12 +8,17 @@ const Dashboard = () => {
     const [fuelOrders, setFuelOrders] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Fetch fuel orders
+    // Fetch fuel orders when Refresh is clicked
     const fetchOrders = async () => {
         try {
             setLoading(true);
+
             const data = await getFuelOrders();
-            setFuelOrders(data);
+
+            setFuelOrders(
+                Array.isArray(data) ? data : data.orders || []
+            );
+
         } catch (error) {
             console.log("Error fetching orders:", error);
         } finally {
@@ -21,8 +26,36 @@ const Dashboard = () => {
         }
     };
 
+    // Initial fuel orders loading
     useEffect(() => {
-        fetchOrders();
+        let isMounted = true;
+
+        const loadOrders = async () => {
+            try {
+                const data = await getFuelOrders();
+
+                if (isMounted) {
+                    setFuelOrders(
+                        Array.isArray(data) ? data : data.orders || []
+                    );
+                }
+
+            } catch (error) {
+                if (isMounted) {
+                    console.log("Error fetching orders:", error);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadOrders();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     // Calculate dashboard values
@@ -123,7 +156,7 @@ const Dashboard = () => {
                     <h3 className="text-xl font-bold mb-2">
                         + Add Fuel Order
                     </h3>
-                    <p> Create and manage fuel orders.</p>
+                    <p>Create and manage fuel orders.</p>
                 </Link>
 
                 <Link
@@ -133,7 +166,7 @@ const Dashboard = () => {
                     <h3 className="text-xl font-bold mb-2">
                         Track Delivery
                     </h3>
-                    <p> Check your fuel delivery status.</p>
+                    <p>Check your fuel delivery status.</p>
                 </Link>
 
                 <Link
@@ -143,7 +176,7 @@ const Dashboard = () => {
                     <h3 className="text-xl font-bold mb-2">
                         AI Assistant
                     </h3>
-                    <p> Get help from our AI chatbot.</p>
+                    <p>Get help from our AI chatbot.</p>
                 </Link>
 
             </div>
@@ -213,6 +246,7 @@ const Dashboard = () => {
                                     </tr>
 
                                 ))}
+
                             </tbody>
 
                         </table>

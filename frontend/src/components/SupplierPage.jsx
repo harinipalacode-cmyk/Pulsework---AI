@@ -31,7 +31,7 @@ const SupplierPage = ({ onSubmitData }) => {
 
   // Fuel order states
   const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [orderMessage, setOrderMessage] = useState('')
 
   // Fetch available fuel orders
@@ -57,8 +57,39 @@ const SupplierPage = ({ onSubmitData }) => {
     }
   }
 
+  // Initial fuel orders loading
   useEffect(() => {
-    fetchOrders()
+    let isMounted = true
+
+    const loadOrders = async () => {
+      try {
+        const data = await getFuelOrders()
+
+        if (isMounted) {
+          setOrders(
+            Array.isArray(data)
+              ? data
+              : data.orders || []
+          )
+        }
+      } catch (error) {
+        if (isMounted) {
+          setOrderMessage(
+            error.response?.data?.message || "Unable to fetch fuel orders"
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadOrders()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   // Update delivery status

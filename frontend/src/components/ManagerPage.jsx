@@ -42,8 +42,41 @@ const ManagerPage = ({ customers = [], suppliers = [] }) => {
     }
   }
 
+  // Initial data fetching
   useEffect(() => {
-    fetchManagerData()
+    let isMounted = true
+
+    const loadManagerData = async () => {
+      try {
+        const [userResponse, summaryResponse] = await Promise.all([
+          getAllUsers(),
+          getOrderSummary()
+        ])
+
+        if (isMounted) {
+          setUsers(userResponse.users || [])
+          setSummary(summaryResponse)
+        }
+
+      } catch (error) {
+        if (isMounted) {
+          setMessage(
+            error.response?.data?.message ||
+            'Unable to fetch manager dashboard data'
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadManagerData()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   return (
@@ -167,9 +200,7 @@ const ManagerPage = ({ customers = [], suppliers = [] }) => {
                     <tr key={user._id} className="border-b hover:bg-gray-50">
 
                       <td className="p-3">{user.name}</td>
-
                       <td className="p-3">{user.email}</td>
-
                       <td className="p-3">{user.phone}</td>
 
                       <td className="p-3">

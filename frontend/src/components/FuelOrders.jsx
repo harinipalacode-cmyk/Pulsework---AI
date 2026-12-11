@@ -9,7 +9,6 @@ import {
 } from "../services/Fuel";
 
 function FuelOrders() {
-
     const [fuelOrders, setFuelOrders] = useState([]);
     const [editId, setEditId] = useState(null);
 
@@ -22,21 +21,24 @@ function FuelOrders() {
     });
 
     // GET - Fetch fuel orders
-    const fetchFuelOrders = async () => {
-        try {
-            const data = await getFuelOrders();
-
-            setFuelOrders(
-                Array.isArray(data) ? data : data.orders || []
-            );
-
-        } catch (error) {
-            console.log("Error fetching fuel orders:", error);
-        }
-    };
-
     useEffect(() => {
-        fetchFuelOrders();
+        let isMounted = true;
+
+        getFuelOrders()
+            .then((data) => {
+                if (isMounted) {
+                    setFuelOrders(
+                        Array.isArray(data) ? data : data.orders || []
+                    );
+                }
+            })
+            .catch((error) => {
+                console.log("Error fetching fuel orders:", error);
+            });
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     // Handle input changes
@@ -74,7 +76,6 @@ function FuelOrders() {
                 ? await updateFuelOrder(editId, orderData)
                 : await addFuelOrder(orderData);
 
-            // Supports API responses containing { order: ... }
             const savedOrder = response.order || response;
 
             if (editId) {
@@ -85,7 +86,6 @@ function FuelOrders() {
                 );
 
                 alert("Fuel order updated successfully");
-
             } else {
                 setFuelOrders((current) => [
                     ...current,
@@ -152,7 +152,6 @@ function FuelOrders() {
 
     return (
         <div className="bg-slate-100 min-h-screen p-4 md:p-8">
-
             <div className="max-w-7xl mx-auto">
 
                 {/* Page Heading */}
@@ -183,7 +182,6 @@ function FuelOrders() {
                     </div>
 
                     <form onSubmit={handleSubmit} className="p-6 md:p-8">
-
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                             {/* Customer Name */}
@@ -276,12 +274,10 @@ function FuelOrders() {
                                     className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
                                 />
                             </div>
-
                         </div>
 
                         {/* Buttons */}
                         <div className="flex gap-3 mt-7 flex-wrap">
-
                             <button
                                 type="submit"
                                 className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold transition"
@@ -298,23 +294,18 @@ function FuelOrders() {
                                     Cancel
                                 </button>
                             )}
-
                         </div>
-
                     </form>
                 </div>
 
                 {/* Fuel Orders Table */}
                 <div className="bg-white p-6 rounded-2xl shadow-lg">
-
                     <h2 className="text-xl font-bold text-slate-800 mb-5">
                         Fuel Orders List
                     </h2>
 
                     <div className="overflow-x-auto">
-
                         <table className="w-full text-left">
-
                             <thead>
                                 <tr className="bg-slate-800 text-white">
                                     <th className="p-3">Customer</th>
@@ -328,9 +319,7 @@ function FuelOrders() {
                             </thead>
 
                             <tbody>
-
                                 {fuelOrders.length === 0 ? (
-
                                     <tr>
                                         <td
                                             colSpan="7"
@@ -339,16 +328,12 @@ function FuelOrders() {
                                             No fuel orders available.
                                         </td>
                                     </tr>
-
                                 ) : (
-
                                     fuelOrders.map((order) => (
-
                                         <tr
                                             key={order._id}
                                             className="border-b hover:bg-gray-50"
                                         >
-
                                             <td className="p-3">
                                                 {order.customerName}
                                             </td>
@@ -383,7 +368,6 @@ function FuelOrders() {
 
                                             <td className="p-3">
                                                 <div className="flex gap-2">
-
                                                     <button
                                                         type="button"
                                                         onClick={() => handleEdit(order)}
@@ -399,26 +383,16 @@ function FuelOrders() {
                                                     >
                                                         Delete
                                                     </button>
-
                                                 </div>
                                             </td>
-
                                         </tr>
-
                                     ))
-
                                 )}
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
     );
 }
