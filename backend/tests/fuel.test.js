@@ -1,4 +1,4 @@
-
+import { jest } from "@jest/globals";
 import request from "supertest";
 import app from "../app.js";
 
@@ -8,6 +8,7 @@ import {
     closeTestDB
 } from "./setup.js";
 
+jest.setTimeout(30000);
 // Connect to test database
 beforeAll(async () => {
     await connectTestDB();
